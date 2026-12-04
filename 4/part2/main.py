@@ -3,20 +3,23 @@ def get_content() -> str:
         return f.read().strip()
 
 
+def is_pattern_length_valid(barcode: str, length: int) -> bool:
+    colours: dict[int, str] = {}
+
+    for i, l in enumerate(barcode):
+        if l == "?":
+            continue
+        pattern_i = i % length
+        if colours.get(pattern_i) is None:
+            colours[pattern_i] = l
+        elif colours[pattern_i] != l:
+            return False
+    return True
+
+
 def get_pattern_length(barcode: str) -> int:
     for length in range(1, len(barcode) + 1):
-        colours: dict[int, str] = {}
-        is_length_valid = True
-        for i in range(0, len(barcode)):
-            pattern_i = i % length
-            if barcode[i] == "?":
-                continue
-            if colours.get(pattern_i) is None:
-                colours[pattern_i] = barcode[i]
-            elif colours[pattern_i] != barcode[i]:
-                is_length_valid = False
-                break
-        if is_length_valid:
+        if is_pattern_length_valid(barcode, length):
             return length
     return len(barcode)
 
